@@ -1,4 +1,5 @@
 import { getLanguage, getLesson, languages } from "@/lib/curriculum";
+import { spanishCourse, resourceLibrary } from "@/lib/spanish-roadmap";
 import { NextRequest, NextResponse } from "next/server";
 
 const tools=[
@@ -21,11 +22,14 @@ export async function POST(req:NextRequest){
   let data:unknown;
   if(name==="list_languages")data=languages.map(l=>({id:l.id,name:l.name,native:l.native,levels:l.levels.map(v=>v.id)}));
   else if(name==="get_curriculum"){if(args.language!=="es")return error(id,-32602,"language must be es");const l=getLanguage(args.language);data={language:l.name,levels:l.levels.map(v=>({id:v.id,title:v.title,description:v.description,lessons:v.lessons.map(x=>({id:x.id,title:x.title,duration:x.duration}))}))};}
-  else if(name==="get_lesson"){if(typeof args.language!=="string"||typeof args.lesson_id!=="string")return error(id,-32602,"language and lesson_id are required");const found=getLesson(args.language,args.lesson_id);if(!found)return error(id,-32004,"Lesson not found");data={language:found.language.name,level:found.level.id,lesson:found.lesson};}
+  else if(name==="get_lesson"){if(args.language!=="es"||typeof args.lesson_id!=="string")return error(id,-32602,"language must be es and lesson_id is required");const found=getLesson("es",args.lesson_id);if(!found)return error(id,-32004,"Lesson not found");data={language:found.language.name,level:found.level.id,lesson:found.lesson};}
+  else if(name==="get_course_map")data=spanishCourse;
+  else if(name==="get_course_unit"){if(typeof args.level!=="string"||typeof args.unit_id!=="string")return error(id,-32602,"level and unit_id are required");const stage=spanishCourse.find(s=>s.level===args.level);const unit=stage?.units.find(u=>u.id===args.unit_id);if(!unit)return error(id,-32004,"Course unit not found");data={level:stage?.level,title:stage?.title,unit};}
+  else if(name==="list_learning_resources")data=resourceLibrary;
   else return error(id,-32601,"Unknown tool");
   return rpc(id,{content:[{type:"text",text:JSON.stringify(data)}],structuredContent:data,isError:false});
  }
- if(body.method==="resources/list")return rpc(id,{resources:[{uri:"lingua://curriculum",name:"LINGUA curriculum",mimeType:"application/json"}]});
- if(body.method==="resources/read"){if(body.params?.uri!=="lingua://curriculum")return error(id,-32004,"Resource not found");return rpc(id,{contents:[{uri:"lingua://curriculum",mimeType:"application/json",text:JSON.stringify(languages.map(l=>({id:l.id,name:l.name,levels:l.levels.map(v=>({id:v.id,lessons:v.lessons.map(x=>x.id)}))})))}]});}
+ if(body.method==="resources/list")return rpc(id,{resources:[{uri:"lingua://curriculum",name:"LINGUA Spanish starter lessons",mimeType:"application/json"},{uri:"lingua://spanish-course-map",name:"Spanish CEFR A1-C2 course map",mimeType:"application/json"},{uri:"lingua://resources",name:"Curated Spanish learning resources",mimeType:"application/json"}]});
+ if(body.method==="resources/read"){const uri=body.params?.uri;let payload:unknown;if(uri==="lingua://curriculum")payload=languages.map(l=>({id:l.id,name:l.name,levels:l.levels.map(v=>({id:v.id,lessons:v.lessons.map(x=>({id:x.id,title:x.title}))}))}));else if(uri==="lingua://spanish-course-map")payload=spanishCourse;else if(uri==="lingua://resources")payload=resourceLibrary;else return error(id,-32004,"Resource not found");return rpc(id,{contents:[{uri,mimeType:"application/json",text:JSON.stringify(payload)}]});}
  return error(id,-32601,"Method not found");
 }
