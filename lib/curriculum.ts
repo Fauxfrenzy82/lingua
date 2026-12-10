@@ -28,9 +28,7 @@ const levels=(lang:LanguageId):Level[]=>[
 {id:"C2",title:"Mastery",description:"Understand and express subtle meaning.",lessons:genericLessons(lang,"C2")}
 ];
 export const languages:Language[]=[
-{id:"es",name:"Spanish",native:"Español",flag:"🇪🇸",tagline:"A language spoken across continents.",accent:"#d9e8c7",levels:levels("es")},
-{id:"de",name:"German",native:"Deutsch",flag:"🇩🇪",tagline:"Precision, structure and expression.",accent:"#eadcc8",levels:levels("de")},
-{id:"el",name:"Greek",native:"Ελληνικά",flag:"🇬🇷",tagline:"A living language with deep roots.",accent:"#d5e5ec",levels:levels("el")}
+{id:"es",name:"Spanish",native:"Español",flag:"🇪🇸",tagline:"A living language across continents.",accent:"#d9e8c7",levels:levels("es")}
 ];
 export function getLanguage(id:string){return languages.find(l=>l.id===id)??languages[0]}
 export function getLesson(languageId:string,lessonId:string){const language=getLanguage(languageId);for(const level of language.levels){const found=level.lessons.find(l=>l.id===lessonId);if(found)return {language,level,lesson:found}}return null}
