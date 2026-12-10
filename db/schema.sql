@@ -85,3 +85,9 @@ CREATE INDEX IF NOT EXISTS idx_vocab_due ON vocabulary_cards(user_id, due_at);
 CREATE INDEX IF NOT EXISTS idx_writing_user_date ON writing_submissions(user_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_date ON learning_sessions(user_id, started_at DESC);
 CREATE INDEX IF NOT EXISTS idx_errors_user_open ON learner_error_patterns(user_id, last_seen_at DESC) WHERE resolved_at IS NULL;
+
+CREATE TABLE IF NOT EXISTS learner_state (
+  user_id TEXT PRIMARY KEY,
+  state JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
