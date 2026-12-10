@@ -97,7 +97,7 @@ function makeSession(stage:SpanishLevel,unit:CourseUnit,index:number):AuthoredSe
  const examples=base.map(([target,translation])=>({target,translation}));
  const grammar=unit.grammar[index%unit.grammar.length];
  const fn=unit.functions[index%unit.functions.length];
- const vocab=unit.vocabulary.slice(0,5).map((word,i)=>({word,meaning:i===0?"Core term in this unit":i===1?"Related concept or expression":"Vocabulary for the communicative task",pronunciation:"Listen, repeat and check stress"}));
+ const vocab=examples.map(example=>({word:example.target,meaning:example.translation,pronunciation:"Listen to the model and repeat with natural stress"}));
  const scenario=bank.scene??`A practical exchange related to ${unit.title.toLowerCase()}: explain what you need, ask a focused question and confirm the information you receive.`;
  const reading=bank.reading??`En esta unidad se estudia ${unit.title.toLowerCase()}. Primero se identifica el contexto y después se comparan las opciones disponibles. Una explicación clara presenta la información relevante, reconoce lo que todavía no se sabe y propone un siguiente paso.\n\nAl terminar, el estudiante puede resumir el contenido, justificar una decisión y formular una pregunta para comprobar su comprensión.`;
  const cultural=bank.culture??unit.culture[index%unit.culture.length];
@@ -129,3 +129,16 @@ export const authoredSpanishSessions:AuthoredSession[] = spanishCourse.flatMap(s
 );
 export const sessionForLesson=(id:string)=>authoredSpanishSessions.find(s=>s.id===id)??null;
 export const sessionCount=authoredSpanishSessions.length;
+
+const ids = authoredSpanishSessions.map(session=>session.id);
+const invalidSessions = authoredSpanishSessions.filter(session =>
+ !session.id || !session.objective || !session.explanation || !session.grammarFocus ||
+ !session.communicationFocus || session.examples.length < 3 || session.vocabulary.length < 3 ||
+ !session.listeningScript || !session.readingText || !session.speakingTask ||
+ !session.writingPrompt || !session.culturalNote || session.practiceSteps.length !== 4 ||
+ session.questions.length !== 5 || session.rubric.length !== 4 ||
+ session.questions.some(question=>question.options.length !== 4 || question.answer < 0 || question.answer >= question.options.length)
+);
+if (authoredSpanishSessions.length !== 180 || new Set(ids).size !== 180 || invalidSessions.length > 0) {
+ throw new Error(`LINGUA course validation failed: sessions=${authoredSpanishSessions.length}, uniqueIds=${new Set(ids).size}, invalid=${invalidSessions.length}`);
+}
