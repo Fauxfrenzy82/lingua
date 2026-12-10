@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {languages,getLanguage,getLesson,type LanguageId,type LevelId,type Lesson} from "@/lib/curriculum";
+import { authClient } from "@/lib/auth/client";
 import {spanishCourse,resourceLibrary} from "@/lib/spanish-roadmap";
 import {BookOpen,Brain,Check,ChevronLeft,ChevronRight,Clock,Compass,Flame,Headphones,Languages,Library,Menu,Mic,PenLine,Play,Plus,Settings,ShieldCheck, Sparkles,Target,Volume2,X} from "lucide-react";
 
@@ -11,6 +12,9 @@ const levelNames:Record<LevelId,string>={A1:"Beginner",A2:"Elementary",B1:"Inter
 const nav=[{id:"home",label:"Overview",icon:Compass},{id:"curriculum",label:"Learning path",icon:Library},{id:"practice",label:"Practice & review",icon:Brain},{id:"writing",label:"Writing studio",icon:PenLine},{id:"vocabulary",label:"Vocabulary",icon:BookOpen},{id:"progress",label:"My progress",icon:Target}] as const;
 export default function Home(){
  const [languageId,setLanguageId]=useState<LanguageId>("es");
+ const sessionState = authClient.useSession();
+ const sessionUserId = sessionState.data?.user?.id;
+ const [cloudLoaded,setCloudLoaded] = useState(false);
  const [view,setView]=useState<View>("home");
  const [levelId,setLevelId]=useState<LevelId>("A1");
  const [lessonId,setLessonId]=useState("es-a1-01");
@@ -30,9 +34,28 @@ export default function Home(){
  const progress=Math.round((allLessons.filter(l=>saved.completed.includes(l.id)).length/Math.max(1,allLessons.length))*100);
  useEffect(()=>{try{const raw=localStorage.getItem("lingua-progress-v1");if(raw){const parsed=JSON.parse(raw);setSaved({...initial,...parsed});}}catch{}setLoaded(true)},[]);
  useEffect(()=>{if(loaded)localStorage.setItem("lingua-progress-v1",JSON.stringify(saved))},[saved,loaded]);
+ useEffect(()=>{
+  if(!sessionUserId){setCloudLoaded(false);return}
+  let active=true;
+  setCloudLoaded(false);
+  fetch("/api/progress").then(r=>r.ok?r.json():null).then(payload=>{
+   if(!active)return;
+   if(payload?.state)setSaved({...initial,...payload.state});
+   setCloudLoaded(true);
+  }).catch(()=>{if(active)setCloudLoaded(true)});
+  return ()=>{active=false};
+ },[sessionUserId]);
+ useEffect(()=>{
+  if(!loaded||!cloudLoaded||!sessionUserId)return;
+  const controller=new AbortController();
+  fetch("/api/progress",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(saved),signal:controller.signal}).catch(()=>{});
+  return ()=>controller.abort();
+ },[saved,loaded,cloudLoaded,sessionUserId]);
  useEffect(()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})},[]);
  const allWords=useMemo(()=>languages.flatMap(l=>l.levels.flatMap(v=>v.lessons.flatMap(x=>x.vocabulary.map(w=>({...w,language:l.name,id:l.id+":"+w.word}))))),[]);
  const filteredWords=allWords.filter(w=>(languageId==="es"?w.language==="Spanish":languageId==="de"?w.language==="German":w.language==="Greek")&&(!wordFilter||w.word.toLowerCase().includes(wordFilter.toLowerCase())||w.meaning.toLowerCase().includes(wordFilter.toLowerCase())));
+ async function signInWithGoogle(){try{setAuthMessage("");const {error}=await authClient.signIn.social({provider:"google",callbackURL:window.location.origin});if(error)setAuthMessage(error.message)}catch(error){setAuthMessage(error instanceof Error?error.message:"Google sign-in could not be started.")}}
+ async function signOut(){try{await authClient.signOut();setCloudLoaded(false);setAuthMessage("Signed out. Your local progress remains on this device.")}catch{setAuthMessage("Sign-out could not be completed.")}}
  function openLesson(id:string,level:LevelId){setLessonId(id);setLevelId(level);setQuizAnswers({});setSubmitted(false);setWriting("");setView("lesson");setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"})}
  function markComplete(id:string){setSaved(s=>({...s,completed:s.completed.includes(id)?s.completed:[...s.completed,id]}))}
  function setPage(v:View){setView(v);setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"})}
@@ -47,10 +70,10 @@ export default function Home(){
   {nav.map(n=><button key={n.id} className={`nav-btn ${view===n.id||(view==="lesson"&&n.id==="curriculum")?"active":""}`} onClick={()=>setPage(n.id as View)}><n.icon size={17}/>{n.label}</button>)}
   <div className="nav-label">Your course</div>
   {languages.map(l=><button key={l.id} className={`nav-btn ${languageId===l.id?"active":""}`} onClick={()=>{setLanguageId(l.id);setLevelId("A1");setLessonId(l.levels[0].lessons[0].id);setPage("home")}}><span>{l.flag}</span>{l.name}<span style={{marginLeft:"auto",fontSize:10,color:"#87988b"}}>{l.id==="es"?"01":l.id==="de"?"02":"03"}</span></button>)}
-  <div className="side-bottom"><div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}><ShieldCheck size={15} color="#c8f169"/><span style={{fontSize:11,fontWeight:700}}>Your progress stays yours</span></div><div className="side-note">Guest progress is saved on this device. Sign-in and cloud sync are being connected through Neon.</div></div>
+  <div className="side-bottom"><div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}><ShieldCheck size={15} color="#c8f169"/><span style={{fontSize:11,fontWeight:700}}>Your progress stays yours</span></div><div className="side-note">Guest progress is saved on this device. Sign in to sync your learning across devices.</div></div>
  </aside>
  <main className="main">
-  <header className="topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Open menu">{menuOpen?<X size={17}/>:<Menu size={17}/>}</button><div className="crumb">LINGUA <span style={{padding:"0 7px",color:"#b2bab2"}}>/</span><strong>{view==="home"?"Overview":view==="lesson"?"Classroom":view==="curriculum"?"Learning path":view==="practice"?"Practice":view==="writing"?"Writing studio":view==="vocabulary"?"Vocabulary":"My progress"}</strong></div></div><div className="top-actions"><span className="tag">Guest mode · local progress</span><div className="avatar">S</div></div></header>
+  <header className="topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Open menu">{menuOpen?<X size={17}/>:<Menu size={17}/>}</button><div className="crumb">LINGUA <span style={{padding:"0 7px",color:"#b2bab2"}}>/</span><strong>{view==="home"?"Overview":view==="lesson"?"Classroom":view==="curriculum"?"Learning path":view==="practice"?"Practice":view==="writing"?"Writing studio":view==="vocabulary"?"Vocabulary":"My progress"}</strong></div></div><div className="top-actions">{sessionState.data?.user?<><span className="tag">{sessionState.data.user.name||sessionState.data.user.email} · cloud sync</span><button className="btn light small" onClick={signOut}>Sign out</button></>:<button className="btn light small" disabled={sessionState.isPending} onClick={signInWithGoogle}>Continue with Google</button>}<div className="avatar">{sessionState.data?.user?.name?.slice(0,1)||"S"}</div></div></header>
   <div className="content">
    {authMessage&&<div className="callout" style={{marginBottom:18,display:"flex",justifyContent:"space-between",gap:10}}>{authMessage}<button onClick={()=>setAuthMessage("")} aria-label="Dismiss"><X size={14}/></button></div>}
    {view==="home"&&<><div className="hero"><div style={{position:"relative",zIndex:1}}><div className="eyebrow">YOUR LANGUAGE JOURNEY · 2026</div><h1>Learn Spanish.<br/><span style={{color:"#c8f169"}}>Find your voice.</span></h1><p>Small, deliberate steps become fluency. Your next chapter starts with one good lesson.</p><div style={{display:"flex",gap:9,flexWrap:"wrap",marginTop:22}}><button className="btn primary" onClick={()=>openLesson(currentLevel.lessons[0].id,levelId)}>Continue learning <ChevronRight size={15}/></button><button className="btn ghost" onClick={()=>setPage("curriculum")}>Explore curriculum</button></div></div><div className="hero-art"><span className="hero-glyph">ñ</span></div></div>
@@ -65,7 +88,7 @@ export default function Home(){
    {view==="writing"&&<><div className="eyebrow">PRODUCE · REFLECT · REVISE</div><h1>Writing studio</h1><p className="lead">Writing is how you discover what you really know. Draft without fear, then revise with intention.</p><div className="two-col"><div className="panel"><div className="card-top"><span className="tag">{language.name} · {levelId}</span><span className="muted">Open writing task</span></div><h2 style={{marginTop:16}}>Your assignment</h2><p style={{lineHeight:1.8,color:"#536158"}}>{active?.lesson.writingPrompt??currentLevel.lessons[0].writingPrompt}</p><div className="callout">Try to write from memory first. Use the dictionary only after your first draft. Aim for accuracy and clear meaning, not length.</div><textarea className="field" style={{marginTop:16}} value={writing||saved.notes[active?.lesson.id??"general"]||""} onChange={e=>setWriting(e.target.value)} placeholder="Start writing in your target language..."/><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:10}}><span className="muted">{writing.trim()?writing.trim().split(/\s+/).length:0} words</span><div style={{display:"flex",gap:7}}><button className="btn light small" onClick={startMic}><Mic size={14}/>{isListening?"Listening…":"Dictate"}</button><button className="btn small" onClick={()=>setSaved(s=>({...s,notes:{...s.notes,[active?.lesson.id??"general"]:writing}}))}>Save draft</button></div></div></div><div className="panel"><div className="eyebrow">SELF-REVIEW CHECKLIST</div><h3 style={{marginTop:10}}>Before you finish</h3>{["Did I answer the prompt?","Are my verbs in the right form?","Do nouns and adjectives agree?","Did I use connecting words?","Can I read it aloud naturally?"].map(x=><label key={x} style={{display:"flex",gap:9,alignItems:"center",padding:"12px 0",borderBottom:"1px solid #edf0e9",fontSize:12,color:"#526056"}}><input type="checkbox"/>{x}</label>)}<p className="footer-note">LINGUA currently provides self-review, not automated AI essay grading. Your drafts remain on this device in guest mode.</p></div></div></>}
    {view==="vocabulary"&&<><div className="eyebrow">YOUR PERSONAL WORD BANK</div><h1>Vocabulary</h1><p className="lead">Collect words as you learn. Revisit them, pronounce them, and use them in original sentences.</p><input className="field" style={{maxWidth:420,marginBottom:18}} value={wordFilter} onChange={e=>setWordFilter(e.target.value)} placeholder="Search words or meanings..."/><div className="panel">{filteredWords.map(w=><div key={w.id} className="lesson-row"><div className="lesson-meta"><strong>{w.word}</strong><span>{w.meaning} · {w.pronunciation}</span></div><span className="tag">{w.language}</span><button className="icon-btn" onClick={()=>speak(w.word,w.id.split(":")[0] as LanguageId)}><Volume2 size={15}/></button><button className="link-btn" onClick={()=>addWord(w.word)}>{saved.words.includes(w.word)?"Saved":"Save"}</button></div>)}</div></>}
    {view==="progress"&&<><div className="eyebrow">EVIDENCE OF LEARNING</div><h1>Your progress</h1><p className="lead">Track completed lessons and saved words. Progress is measured by what you have practised, not just time spent on the page.</p><div className="stats"><div className="stat"><strong>{completedCount}</strong><span>Lessons completed in {language.name}</span></div><div className="stat"><strong>{saved.words.length}</strong><span>Saved vocabulary</span></div><div className="stat"><strong>{progress}%</strong><span>Lesson completion</span></div><div className="stat"><strong>{Object.keys(saved.notes).length}</strong><span>Saved writing drafts</span></div></div><div className="panel"><h3>CEFR progress · {language.name}</h3>{language.levels.map(l=>{const done=l.lessons.filter(x=>saved.completed.includes(x.id)).length;return <div key={l.id} style={{padding:"12px 0",borderBottom:"1px solid #edf0e9"}}><div className="card-top"><strong>{l.id} · {l.title}</strong><span className="muted">{done}/{l.lessons.length} lessons</span></div><div className="progress"><span style={{width:`${done/l.lessons.length*100}%`}}/></div></div>})}<button className="btn light small" style={{marginTop:14}} onClick={()=>{const blob=new Blob([JSON.stringify(saved,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lingua-learning-progress.json";a.click();URL.revokeObjectURL(a.href)}}>Export my learning data</button></div></>}
-   <div className="footer-note">LINGUA · Spanish learning studio · CEFR-informed A1–C2 pathway · Progress saved locally on this device. Curated learning resources are listed in the course roadmap.</div>
+   <div className="footer-note">LINGUA · Spanish learning studio · CEFR-informed A1–C2 pathway · Progress saved locally for guests and synced to Neon when signed in. Curated learning resources are listed in the course roadmap.</div>
   </div>
  </main>
  </div>
