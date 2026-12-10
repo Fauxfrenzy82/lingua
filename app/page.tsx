@@ -55,7 +55,7 @@ export default function Home(){
  useEffect(()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})},[]);
  const allWords=useMemo(()=>languages.flatMap(l=>l.levels.flatMap(v=>v.lessons.flatMap(x=>x.vocabulary.map(w=>({...w,language:l.name,id:l.id+":"+w.word}))))),[]);
  const filteredWords=allWords.filter(w=>(languageId==="es"?w.language==="Spanish":languageId==="de"?w.language==="German":w.language==="Greek")&&(!wordFilter||w.word.toLowerCase().includes(wordFilter.toLowerCase())||w.meaning.toLowerCase().includes(wordFilter.toLowerCase())));
- async function signInWithGoogle(){try{setAuthMessage("");const {error}=await authClient.signIn.social({provider:"google",callbackURL:window.location.origin});if(error)setAuthMessage(error.message)}catch(error){setAuthMessage(error instanceof Error?error.message:"Google sign-in could not be started.")}}
+ async function signInWithGoogle(){try{setAuthMessage("");const {error}=await authClient.signIn.social({provider:"google",callbackURL:window.location.origin});if(error)setAuthMessage(error.message ?? "Google sign-in failed.")}catch(error){setAuthMessage(error instanceof Error?error.message:"Google sign-in could not be started.")}}
  async function signOut(){try{await authClient.signOut();setCloudLoaded(false);setAuthMessage("Signed out. Your local progress remains on this device.")}catch{setAuthMessage("Sign-out could not be completed.")}}
  function openLesson(id:string,level:LevelId){setLessonId(id);setLevelId(level);setQuizAnswers({});setSubmitted(false);setWriting("");setView("lesson");setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"})}
  function markComplete(id:string){setSaved(s=>({...s,completed:s.completed.includes(id)?s.completed:[...s.completed,id]}))}
