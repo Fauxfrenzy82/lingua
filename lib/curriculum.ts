@@ -3,7 +3,7 @@ import { spanishCourse } from "@/lib/spanish-roadmap";
 
 export type LanguageId = "es";
 export type LevelId = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-export type Lesson = (typeof authoredSpanishSessions)[number] & { type:string; writingPrompt:string };
+export type Lesson = (typeof authoredSpanishSessions)[number] & { type:string; writingPrompt:string; videoId?:string };
 export type Level = { id:LevelId; title:string; description:string; lessons:Lesson[] };
 export type Language = { id:LanguageId; name:string; native:string; flag:string; tagline:string; accent:string; levels:Level[] };
 
