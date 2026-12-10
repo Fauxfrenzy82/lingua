@@ -2,8 +2,8 @@ import { getLanguage, getLesson, languages } from "@/lib/curriculum";
 import { NextRequest, NextResponse } from "next/server";
 
 const tools=[
- {name:"list_languages",description:"List the languages available in LINGUA and their CEFR learning paths.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
- {name:"get_curriculum",description:"Get the CEFR levels and lesson titles for a language. language must be es, de, or el.",inputSchema:{type:"object",properties:{language:{type:"string",enum:["es","de","el"]}},required:["language"],additionalProperties:false}},
+ {name:"list_languages",description:"List the Spanish learning pathway and its CEFR levels.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
+ {name:"get_curriculum",description:"Get the CEFR levels and lesson titles for a language. language must be es.",inputSchema:{type:"object",properties:{language:{type:"string",enum:["es"]}},required:["language"],additionalProperties:false}},
  {name:"get_lesson",description:"Retrieve the lesson explanation, examples, vocabulary, quiz and writing task by language and lesson ID.",inputSchema:{type:"object",properties:{language:{type:"string",enum:["es","de","el"]},lesson_id:{type:"string"}},required:["language","lesson_id"],additionalProperties:false}}
 ];
 function rpc(id:unknown,result:unknown){return NextResponse.json({jsonrpc:"2.0",id,result});}
@@ -20,7 +20,7 @@ export async function POST(req:NextRequest){
   const name=body.params?.name;const args=body.params?.arguments??{};
   let data:unknown;
   if(name==="list_languages")data=languages.map(l=>({id:l.id,name:l.name,native:l.native,levels:l.levels.map(v=>v.id)}));
-  else if(name==="get_curriculum"){if(!["es","de","el"].includes(args.language))return error(id,-32602,"language must be es, de, or el");const l=getLanguage(args.language);data={language:l.name,levels:l.levels.map(v=>({id:v.id,title:v.title,description:v.description,lessons:v.lessons.map(x=>({id:x.id,title:x.title,duration:x.duration}))}))};}
+  else if(name==="get_curriculum"){if(args.language!=="es")return error(id,-32602,"language must be es");const l=getLanguage(args.language);data={language:l.name,levels:l.levels.map(v=>({id:v.id,title:v.title,description:v.description,lessons:v.lessons.map(x=>({id:x.id,title:x.title,duration:x.duration}))}))};}
   else if(name==="get_lesson"){if(typeof args.language!=="string"||typeof args.lesson_id!=="string")return error(id,-32602,"language and lesson_id are required");const found=getLesson(args.language,args.lesson_id);if(!found)return error(id,-32004,"Lesson not found");data={language:found.language.name,level:found.level.id,lesson:found.lesson};}
   else return error(id,-32601,"Unknown tool");
   return rpc(id,{content:[{type:"text",text:JSON.stringify(data)}],structuredContent:data,isError:false});
