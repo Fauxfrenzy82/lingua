@@ -11,15 +11,15 @@ LINGUA is a responsive Next.js learning application. It opens directly into the 
 - Each session includes a learning objective, explicit instruction, model language, listening script, reading passage, speaking task, writing task, cultural context, guided practice sequence, five-question quiz with explanations and an assessment rubric.
 - Unit maps include grammar, communicative functions, vocabulary domains, listening, speaking, reading, writing, cultural coverage and an integrated checkpoint.
 - Browser speech synthesis provides audio playback for lesson explanations, examples, listening scripts, readings and speaking tasks. Playback selects an installed Spanish voice when available; voice availability depends on the learner's browser/device. Microphone dictation depends on browser support and permission.
-- Every lesson has its own cached embedded-video lookup. When a learner opens a session, the app requests embeddable, safe-search YouTube results for that session's CEFR level and grammar/topic focus, then displays the selected result inside the lesson. Results are cached for 30 days. If no embeddable result is found, the lesson shows its topic-specific YouTube fallback link instead of a broken player.
-- Video lookup requires a YouTube Data API v3 key in the server-side `YOUTUBE_API_KEY` environment variable. Without it, browser audio still works and the topic-specific video link remains available. Do not expose the key in client-side code.
+- Lessons use a curated video library for topics with a directly matched public lesson. The server checks YouTube oEmbed metadata before returning a player, then embeds the original video through YouTube's privacy-enhanced player. Curated entries do not require a Google API key. Units without a verified curated match can use optional YouTube Data API search when YOUTUBE_API_KEY is configured; otherwise they retain a topic-specific search link.
+- The curated video set currently covers selected A1 and A2 units; it is not yet a complete 36-unit/180-session video catalogue. Do not mistake a topic search link for a vetted embedded lesson.
 
 ## Run locally
 
 ```bash
 npm install
 cp .env.example .env.local
-# Add YOUTUBE_API_KEY to .env.local for embedded video lookup
+# Optional: add YOUTUBE_API_KEY to .env.local for dynamic YouTube discovery on units without curated matches
 npm run dev
 ```
 
@@ -33,7 +33,7 @@ Neon Postgres remains the planned future option for cross-device sync. The schem
 
 ## Embedded video configuration
 
-Create a YouTube Data API v3 key in Google Cloud and add it to the Vercel project's Production and Preview environment variables as `YOUTUBE_API_KEY`, then redeploy. The key is read only by `/api/videos`; it is never sent to the browser. YouTube Data API search consumes quota (normally 100 quota units per search request; the default daily quota is typically 10,000 units). The app searches lazily as each of the 180 sessions is opened and caches each result for 30 days, rather than spending quota on all lessons at deployment time. YouTube may still restrict playback by region, age, privacy setting or the uploader's embedding preference.
+Curated matches are checked through YouTube oEmbed at request time and cached. For broader automatic discovery, optionally configure a YouTube Data API v3 key in Vercel as YOUTUBE_API_KEY; it is read only by /api/videos and never sent to the browser. Search results are requested lazily and cached. A successful oEmbed response is a useful public-availability check, but playback can still be affected by regional, age, privacy or creator-side restrictions. The curated list is intentionally conservative: only videos with an identifiable topic match are assigned, and the remaining units are not falsely marked as covered.
 
 ## MCP
 
