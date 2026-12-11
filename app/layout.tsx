@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "LINGUA — Spanish Learning Studio",
   description: "A structured Spanish learning studio with 180 CEFR-informed sessions from A1 to C2, including listening, reading, speaking, writing and assessment.",
   applicationName: "LINGUA",
+  authors: [{ name: "Shalom Bakisuula" }],
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "LINGUA" },
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
