@@ -13,8 +13,7 @@
     "next": "^16.5.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "@neondatabase/serverless": "^1.0.2",
-    "@neon/auth": "^0.8.2"
+    "@neondatabase/serverless": "^1.0.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.13",
