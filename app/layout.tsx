@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LINGUA — Learn languages with intention",
-  description: "A structured language-learning studio for Spanish, German and Greek. Learn through lessons, listening, writing and real assessments.",
+  title: "LINGUA — Spanish Learning Studio",
+  description: "A structured Spanish learning studio with 180 CEFR-informed sessions from A1 to C2, including listening, reading, speaking, writing and assessment.",
   applicationName: "LINGUA",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "LINGUA" },
@@ -16,5 +16,5 @@ export const viewport: Viewport = {
   maximumScale: 1,
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="es"><body>{children}</body></html>;
 }
