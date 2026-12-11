@@ -401,6 +401,3 @@ export function curatedVideoForUnit(unitId: string, sessionNumber = 1) {
   ) ?? null;
 }
 
-export function curatedVideoForUnit(unitId: string) {
-  return curatedVideos.find(video => video.unitIds.includes(unitId)) ?? null;
-}
