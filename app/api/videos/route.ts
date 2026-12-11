@@ -36,7 +36,8 @@ export async function GET(request: NextRequest) {
   }
 
   const unitId = lessonId.replace(/^es-/, "").replace(/-s[1-5]$/i, "");
-  const curated = curatedVideoForUnit(unitId);
+  const sessionNumber = Number(lessonId.match(/-s([1-5])$/i)?.[1] ?? "1");
+  const curated = curatedVideoForUnit(unitId, sessionNumber);
   if (curated && curated.level === level && validVideoId.test(curated.id)) {
     const verified = await verifyPublicEmbed(curated.id);
     if (verified) {
