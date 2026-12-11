@@ -5,6 +5,7 @@ export type CuratedVideo = {
   url: string;
   level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
   unitIds: string[];
+  sessionNumbers?: number[];
   language: "Spanish";
   subtitles: "English and Spanish" | "YouTube captions" | "Not confirmed";
   match: string;
@@ -74,8 +75,80 @@ export const curatedVideos: CuratedVideo[] = [
     subtitles: "English and Spanish",
     match: "Imperfect tense, childhood routines, habits and narrative practice.",
     checked: "2026-12-11"
+  },
+  {
+    id: "Yo9KwQxh4T0",
+    title: "How to Introduce Yourself in Spanish",
+    channel: "Butterfly Spanish",
+    url: "https://www.youtube.com/watch?v=Yo9KwQxh4T0",
+    level: "A1",
+    unitIds: ["a1-02"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "Names, personal introductions and first conversations.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "jZR9Urqs7DQ",
+    title: "Tell Me How You Look in Spanish",
+    channel: "Butterfly Spanish",
+    url: "https://www.youtube.com/watch?v=jZR9Urqs7DQ",
+    level: "A1",
+    unitIds: ["a1-03"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "Describing appearance and people; useful alongside the unit's description and possessive structures.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "oR1XOb7zPsM",
+    title: "How to Tell Time in Spanish",
+    channel: "Butterfly Spanish",
+    url: "https://www.youtube.com/watch?v=oR1XOb7zPsM",
+    level: "A1",
+    unitIds: ["a1-04"],
+    sessionNumbers: [1, 2, 3],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "Time expressions and daily schedules; complements the unit's routines and frequency work.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "7iXFSyaMr_g",
+    title: "The Top Travel Vocabulary in Spanish",
+    channel: "Butterfly Spanish",
+    url: "https://www.youtube.com/watch?v=7iXFSyaMr_g",
+    level: "A2",
+    unitIds: ["a2-06"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "Travel and transport vocabulary; supports the travel-disruption and practical communication unit.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "r_-L12lprWE",
+    title: "What's the Difference Between Spanish in Mexico, Latin America, and Spain?",
+    channel: "Butterfly Spanish",
+    url: "https://www.youtube.com/watch?v=r_-L12lprWE",
+    level: "B2",
+    unitIds: ["b2-04"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "Regional variation and accent awareness; an introductory comparison rather than a complete dialectology treatment.",
+    checked: "2026-12-11"
   }
 ];
+
+export function curatedVideoForUnit(unitId: string, sessionNumber = 1) {
+  return curatedVideos.find(video =>
+    video.unitIds.includes(unitId) &&
+    (!video.sessionNumbers || video.sessionNumbers.includes(sessionNumber))
+  ) ?? null;
+}
 
 export function curatedVideoForUnit(unitId: string) {
   return curatedVideos.find(video => video.unitIds.includes(unitId)) ?? null;
