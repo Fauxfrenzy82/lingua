@@ -19,6 +19,33 @@ export const curatedVideos: CuratedVideo[] = [
 
 
 
+
+  {
+    id: "5MTExQ5xoZ0",
+    title: "How to Introduce Yourself in Spanish (A1)",
+    channel: "Fer Real Spanish",
+    url: "https://www.youtube.com/watch?v=5MTExQ5xoZ0",
+    level: "A1",
+    unitIds: ["a1-02"],
+    sessionNumbers: [5],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "Full personal introduction: name, nationality, origin, age, residence and languages.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "TixQJUjQRPU",
+    title: "Learn A2/B1 Spanish: Travel Stories and Past Tenses",
+    channel: "Best Way to Learn Spanish",
+    url: "https://www.youtube.com/watch?v=TixQJUjQRPU",
+    level: "A2",
+    unitIds: ["a2-01"],
+    sessionNumbers: [4, 5],
+    language: "Spanish",
+    subtitles: "English and Spanish",
+    match: "Past travel stories combining preterite and imperfect with deliberate pauses for shadowing.",
+    checked: "2026-12-11"
+  },
   {
     id: "qDEL6BXPkzA",
     title: "Spanish Prepositions of Place: En, Sobre, Debajo, Entre and More",
