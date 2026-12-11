@@ -114,7 +114,7 @@ function makeSession(stage:SpanishLevel,unit:CourseUnit,index:number):AuthoredSe
  const answerKey=questions.map((q,i)=>`${i+1}. ${q.options[q.answer]} — ${q.explain}`);
  return {
   id:`es-${unit.id}-s${index+1}`,unitId:unit.id,level:stage,unitTitle:unit.title,title,
-  duration:design.duration,objective,explanation,grammarFocus:grammar,communicationFocus:fn,examples,vocabulary,
+  duration:design.duration,objective,explanation,grammarFocus:grammar,communicationFocus:fn,examples,vocabulary:vocab,
   listeningScript,readingText:reading,speakingTask,writingPrompt,culturalNote:cultural,practiceSteps:[...design.steps],
   questions,answerKey,
   rubric:[
