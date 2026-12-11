@@ -52,11 +52,11 @@ export default function Home(){
  function markComplete(id:string){setSaved(s=>({...s,completed:s.completed.includes(id)?s.completed:[...s.completed,id]}))}
  function setPage(v:View){setView(v);setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"})}
  function addWord(word:string){setSaved(s=>({...s,words:s.words.includes(word)?s.words:[...s.words,word]}))}
- function speak(text:string){if(typeof window!=="undefined"&&"speechSynthesis"in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="es-ES";u.rate=.86;const voices=window.speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang.toLowerCase()==="es-es")??voices.find(v=>v.lang.toLowerCase().startsWith("es"))??null;window.speechSynthesis.speak(u)}}
+ function speak(text:string,locale="es-ES"){if(typeof window!=="undefined"&&"speechSynthesis"in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=locale;u.rate=.86;const prefix=locale.split("-")[0].toLowerCase();const voices=window.speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang.toLowerCase()===locale.toLowerCase())??voices.find(v=>v.lang.toLowerCase().startsWith(prefix))??null;window.speechSynthesis.speak(u)}}
  function stopSpeech(){if(typeof window!=="undefined"&&"speechSynthesis"in window)window.speechSynthesis.cancel()}
  function pauseSpeech(){if(typeof window!=="undefined"&&"speechSynthesis"in window)window.speechSynthesis.pause()}
  function resumeSpeech(){if(typeof window!=="undefined"&&"speechSynthesis"in window)window.speechSynthesis.resume()}
- function playLessonAudio(){if(!active)return;speak([active.lesson.explanation,...active.lesson.examples.map(x=>x.target),active.lesson.listeningScript,active.lesson.readingText,active.lesson.speakingTask].join(". "))}
+ function playLessonAudio(){if(!active)return;speak([...active.lesson.examples.map(x=>x.target),...active.lesson.vocabulary.map(x=>x.word),active.lesson.listeningScript,active.lesson.readingText].join(". "))}
  function startMic(){const w=window as any;const C=w.SpeechRecognition||w.webkitSpeechRecognition;if(!C){setFeedbackMessage("Speech recognition is not available in this browser. Try Chrome on Android or desktop.");return}const r=new C();r.lang="es-ES";r.interimResults=false;r.onstart=()=>setIsListening(true);r.onend=()=>setIsListening(false);r.onresult=(e:any)=>setWriting((s)=>s+(s?" ":"")+e.results[0][0].transcript);r.start()}
  const completedCount=allLessons.filter(l=>saved.completed.includes(l.id)).length;
  const nextLesson=currentLevel.lessons.find(l=>!saved.completed.includes(l.id))??currentLevel.lessons[0];
@@ -108,11 +108,11 @@ export default function Home(){
           <button className="btn light small" onClick={()=>speak(active.lesson.listeningScript)}> <Volume2 size={14}/> Listen to the script</button>
           <div className="eyebrow" style={{marginTop:26}}>05 · READ FOR MEANING</div>
           <h3 style={{marginTop:9}}>Reading passage</h3>
-          <div className="callout" style={{whiteSpace:"pre-line",lineHeight:1.85}}>{active.lesson.readingText}</div>
+          <div className="callout" style={{whiteSpace:"pre-line",lineHeight:1.85}}>{active.lesson.readingText}</div><button className="btn light small" style={{marginTop:9}} onClick={()=>speak(active.lesson.readingText)}><Volume2 size={14}/> Listen to the reading</button>
           <div className="eyebrow" style={{marginTop:26}}>06 · SPEAK WITH PURPOSE</div>
           <h3 style={{marginTop:9}}>Speaking task</h3>
           <p style={{lineHeight:1.8,color:"#58655c",whiteSpace:"pre-line"}}>{active.lesson.speakingTask}</p>
-          <button className="btn light small" onClick={()=>speak(active.lesson.speakingTask)}> <Volume2 size={14}/> Hear the task</button>
+          <button className="btn light small" onClick={()=>speak(active.lesson.speakingTask,"en-US")}> <Volume2 size={14}/> Hear the task (English)</button>
           <div className="eyebrow" style={{marginTop:26}}>07 · CULTURAL CONTEXT</div>
           <p style={{lineHeight:1.8,color:"#58655c"}}>{active.lesson.culturalNote}</p>
           <div className="eyebrow" style={{marginTop:26}}>08 · YOUR PRACTICE ROUTE</div>
