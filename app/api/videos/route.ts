@@ -10,13 +10,12 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const level = (params.get("level") ?? "").toUpperCase();
-  const title = (params.get("title") ?? "").replace(/[^\p{L}\p{N}\s&'’-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 120);
-  const unitId = (params.get("unitId") ?? "").replace(/[^a-z0-9-]/gi, "").slice(0, 24);
-  if (!/^([A-C][12])$/.test(level) || !title || !unitId) {
+  const query = (params.get("query") ?? "").replace(/[^\p{L}\p{N}\s&'’-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+  const lessonId = (params.get("lessonId") ?? "").replace(/[^a-z0-9-]/gi, "").slice(0, 40);
+  if (!/^([A-C][12])$/.test(level) || !query || !/^es-[a-z0-9-]+-s[1-5]$/i.test(lessonId)) {
     return NextResponse.json({ videoId: null, reason: "invalid_lesson_reference" }, { status: 400 });
   }
 
-  const query = `Spanish ${level} ${title} lesson`;
   const url = new URL("https://www.googleapis.com/youtube/v3/search");
   url.searchParams.set("part", "snippet");
   url.searchParams.set("type", "video");
@@ -41,7 +40,7 @@ export async function GET(request: NextRequest) {
       videoId: first.id.videoId,
       title: first.snippet?.title ?? "",
       channelTitle: first.snippet?.channelTitle ?? "",
-      unitId,
+      lessonId,
       cachedForSeconds: 2592000
     }, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
   } catch {
