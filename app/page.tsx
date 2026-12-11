@@ -38,14 +38,14 @@ export default function Home(){
   let current=true;
   setEmbeddedVideoId(null);
   setVideoStatus("loading");
-  const params=new URLSearchParams({unitId:active.lesson.unitId,level:active.lesson.level,title:active.lesson.unitTitle});
+  const params=new URLSearchParams({lessonId:active.lesson.id,level:active.lesson.level,query:active.lesson.videoSearch});
   fetch(`/api/videos?${params.toString()}`).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
    if(!current)return;
    if(typeof data.videoId==="string"&&data.videoId){setEmbeddedVideoId(data.videoId);setVideoStatus("ready")}
    else setVideoStatus("unavailable");
   }).catch(()=>{if(current)setVideoStatus("unavailable")});
   return ()=>{current=false};
- },[active?.lesson.unitId]);
+ },[active?.lesson.id]);
  const allWords=useMemo(()=>languages.flatMap(l=>l.levels.flatMap(v=>v.lessons.flatMap(x=>x.vocabulary.map(w=>({...w,language:l.name,id:l.id+":"+w.word}))))),[]);
  const filteredWords=allWords.filter(w=>w.language==="Spanish"&&(!wordFilter||w.word.toLowerCase().includes(wordFilter.toLowerCase())||w.meaning.toLowerCase().includes(wordFilter.toLowerCase())));
  function openLesson(id:string,level:LevelId){setLessonId(id);setLevelId(level);setQuizAnswers({});setSubmitted(false);setWriting("");setView("lesson");setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"})}
