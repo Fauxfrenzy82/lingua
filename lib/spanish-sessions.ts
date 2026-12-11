@@ -139,9 +139,11 @@ const invalidSessions = authoredSpanishSessions.filter(session =>
  !session.communicationFocus || session.examples.length < 3 || session.vocabulary.length < 3 ||
  !session.listeningScript || !session.readingText || !session.speakingTask ||
  !session.writingPrompt || !session.culturalNote || session.practiceSteps.length !== 4 ||
- session.questions.length !== 5 || session.rubric.length !== 4 ||
+ session.questions.length !== 5 || session.answerKey.length !== 5 || session.rubric.length !== 4 ||
  session.questions.some(question=>question.options.length !== 4 || question.answer < 0 || question.answer >= question.options.length)
 );
-if (authoredSpanishSessions.length !== 180 || new Set(ids).size !== 180 || invalidSessions.length > 0) {
- throw new Error(`LINGUA course validation failed: sessions=${authoredSpanishSessions.length}, uniqueIds=${new Set(ids).size}, invalid=${invalidSessions.length}`);
+const perLevelCounts = (["A1","A2","B1","B2","C1","C2"] as const).map(level=>authoredSpanishSessions.filter(session=>session.level===level).length);
+const perUnitCounts = spanishCourse.flatMap(stage=>stage.units.map(unit=>authoredSpanishSessions.filter(session=>session.unitId===unit.id).length));
+if (authoredSpanishSessions.length !== 180 || new Set(ids).size !== 180 || perLevelCounts.some(count=>count!==30) || perUnitCounts.some(count=>count!==5) || invalidSessions.length > 0) {
+ throw new Error(`LINGUA course validation failed: sessions=${authoredSpanishSessions.length}, uniqueIds=${new Set(ids).size}, perLevel=${perLevelCounts.join("/")}, perUnitMin=${Math.min(...perUnitCounts)}, perUnitMax=${Math.max(...perUnitCounts)}, invalid=${invalidSessions.length}`);
 }
