@@ -12,7 +12,7 @@ LINGUA is a responsive Next.js learning application. It opens directly into the 
 - Unit maps include grammar, communicative functions, vocabulary domains, listening, speaking, reading, writing, cultural coverage and an integrated checkpoint.
 - Browser speech synthesis provides audio playback for lesson explanations, examples, listening scripts, readings and speaking tasks. Playback selects an installed Spanish voice when available; voice availability depends on the learner's browser/device. Microphone dictation depends on browser support and permission.
 - Lessons use a curated video library for topics with a directly matched public lesson. The server checks YouTube oEmbed metadata before returning a player, then embeds the original video through YouTube's privacy-enhanced player. Curated entries do not require a Google API key. Units without a verified curated match can use optional YouTube Data API search when YOUTUBE_API_KEY is configured; otherwise they retain a topic-specific search link.
-- The curated video set currently covers selected A1, A2, B1, B2, C1 and C2 units, with different session-specific matches where available; it currently contains 31 curated videos mapped across 18 of the 36 units; it is not yet a complete 36-unit/180-session video catalogue. Do not mistake a topic search link for a vetted embedded lesson.
+- The curated video set currently covers selected A1, A2, B1, B2, C1 and C2 units, with different session-specific matches where available; it currently contains 32 curated videos mapped across 19 of the 36 units; it is not yet a complete 36-unit/180-session video catalogue. Do not mistake a topic search link for a vetted embedded lesson.
 
 ## Run locally
 
