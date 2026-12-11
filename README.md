@@ -1,44 +1,42 @@
 # LINGUA
 
-**A Spanish-first language-learning studio mapped from CEFR A1 through C2.**
+**A Spanish learning studio with 180 structured sessions from CEFR A1 to C2.**
 
-LINGUA is a responsive Next.js PWA with CEFR-informed pathways (A1–C2), guided lessons, embedded video support, interactive quizzes, writing prompts, browser-native pronunciation playback, vocabulary saving and local-first progress.
+LINGUA is a responsive Next.js learning application. It opens directly into the course: no account, registration, Google login or authentication is required. Learning progress, saved vocabulary and writing drafts are stored locally in the browser on the current device.
 
-## Stack
-- Next.js 15 / React 19 / TypeScript
-- Tailwind CSS 4 + custom design system
-- Local-first progress storage (works without an account)
-- Neon Postgres planned for cloud learner data
-- Neon Auth / Google OAuth planned after Neon project provisioning
-- MCP-compatible HTTP endpoint at `/api/mcp`
-- PWA manifest and offline shell cache
+## Course design
+
+- Six CEFR stages: A1, A2, B1, B2, C1 and C2.
+- Six units per stage, five sessions per unit: 36 units and 180 sessions.
+- Each session includes a learning objective, explicit instruction, model language, listening script, reading passage, speaking task, writing task, cultural context, guided practice sequence, five-question quiz with explanations and an assessment rubric.
+- Unit maps include grammar, communicative functions, vocabulary domains, listening, speaking, reading, writing, cultural coverage and an integrated checkpoint.
+- Browser speech synthesis supports listening to model phrases and task instructions. Microphone dictation depends on browser support and permission.
+- Video discovery links are level- and topic-specific. The application does not claim that an external video is embedded when no verified video ID is available.
 
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local # optional; guest mode works without values
+cp .env.example .env.local
 npm run dev
 ```
 
 Open http://localhost:3000.
 
-## Database and authentication
-Neon Postgres is the selected database direction; Supabase is not used. Guest learning remains available without credentials. The `db/schema.sql` file defines the planned learner-data schema. Cloud persistence and Google sign-in will be enabled after a dedicated Neon project is selected and provisioned. Neon Auth (Managed Better Auth) is the preferred identity layer; Google OAuth requires provider configuration. Never expose `DATABASE_URL` or auth secrets to the browser.
+## Data and privacy
+
+No sign-up or sign-in is available in this version. Progress is stored in local browser storage and can be exported from the progress page. Clearing browser storage or changing devices can remove or strand local progress, so export a backup before clearing data.
+
+Neon Postgres remains the planned future option for cross-device sync. The schema is retained in `db/schema.sql`, but this local-first version does not send learner progress to Neon. No Supabase dependency is used.
 
 ## MCP
-The endpoint is `POST /api/mcp` using JSON-RPC over HTTP. It exposes read-only tools:
-- `list_languages`
-- `get_curriculum`
-- `get_lesson`
 
-It also exposes `lingua://curriculum` as a read-only resource. The MCP endpoint currently exposes public curriculum only; it does not expose private learner data or mutate progress.
+The read-only endpoint is `POST /api/mcp` using JSON-RPC over HTTP. It exposes the public Spanish course map, unit details, lesson content and curated resources. It does not expose or mutate private learner data.
 
-## Curriculum status
-The full Spanish A1–C2 course map is in `lib/spanish-roadmap.ts`: six CEFR stages, six units per stage, five learning sessions per unit, skill outcomes, grammar, communicative functions, vocabulary domains, culture, assessment gates and a curated resource library. The map is a syllabus blueprint, not a claim that every lesson has already been authored. Course content must be written and validated unit by unit.
+## Quality checks
 
-## Privacy and data
-Guest progress is stored in this browser's local storage. Clearing browser data removes that local progress. Cloud sync is not enabled until Neon is provisioned and the server-side integration is configured. Do not enter sensitive personal information into writing exercises.
+The course module validates the 180-session total, unique session IDs, required lesson sections, question counts, option counts and answer-key indices when imported by the application. The production build runs the Next.js TypeScript and static compilation checks as an additional integration check.
 
-## Deployment
-Connect this repository to Vercel and deploy the `main` branch. No required environment variables exist for the guest experience.
+## Academic alignment
+
+The CEFR pathway is a structured learning guide, not an official Instituto Cervantes course, examination or certificate. The roadmap is informed by the communicative competencies and progression of the CEFR and the Instituto Cervantes Plan Curricular.
