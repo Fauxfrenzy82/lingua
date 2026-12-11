@@ -11,7 +11,7 @@ LINGUA is a responsive Next.js learning application. It opens directly into the 
 - Each session includes a learning objective, explicit instruction, model language, listening script, reading passage, speaking task, writing task, cultural context, guided practice sequence, five-question quiz with explanations and an assessment rubric.
 - Unit maps include grammar, communicative functions, vocabulary domains, listening, speaking, reading, writing, cultural coverage and an integrated checkpoint.
 - Browser speech synthesis provides audio playback for lesson explanations, examples, listening scripts, readings and speaking tasks. Playback selects an installed Spanish voice when available; voice availability depends on the learner's browser/device. Microphone dictation depends on browser support and permission.
-- Every unit has a cached embedded-video lookup. The app requests embeddable, safe-search YouTube results for the unit and displays the video inside the lesson. Five sessions in the same unit share that unit's video so the course does not spend API quota on five near-identical searches. If no embeddable result is found, the lesson shows a topic-specific YouTube fallback link instead of a broken player.
+- Every lesson has its own cached embedded-video lookup. When a learner opens a session, the app requests embeddable, safe-search YouTube results for that session's CEFR level and grammar/topic focus, then displays the selected result inside the lesson. Results are cached for 30 days. If no embeddable result is found, the lesson shows its topic-specific YouTube fallback link instead of a broken player.
 - Video lookup requires a YouTube Data API v3 key in the server-side `YOUTUBE_API_KEY` environment variable. Without it, browser audio still works and the topic-specific video link remains available. Do not expose the key in client-side code.
 
 ## Run locally
@@ -33,7 +33,7 @@ Neon Postgres remains the planned future option for cross-device sync. The schem
 
 ## Embedded video configuration
 
-Create a YouTube Data API v3 key in Google Cloud and add it to the Vercel project's Production and Preview environment variables as `YOUTUBE_API_KEY`, then redeploy. The key is read only by `/api/videos`; it is never sent to the browser. YouTube Data API search uses quota, so results are cached for 30 days and shared across the five sessions in each unit (36 unit-level lookups for the full course). YouTube may still restrict playback by region, age, privacy setting or the uploader's embedding preference.
+Create a YouTube Data API v3 key in Google Cloud and add it to the Vercel project's Production and Preview environment variables as `YOUTUBE_API_KEY`, then redeploy. The key is read only by `/api/videos`; it is never sent to the browser. YouTube Data API search consumes quota (normally 100 quota units per search request; the default daily quota is typically 10,000 units). The app searches lazily as each of the 180 sessions is opened and caches each result for 30 days, rather than spending quota on all lessons at deployment time. YouTube may still restrict playback by region, age, privacy setting or the uploader's embedding preference.
 
 ## MCP
 
