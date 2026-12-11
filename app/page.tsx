@@ -24,6 +24,8 @@ export default function Home(){
  const [feedbackMessage,setFeedbackMessage]=useState("");
  const [isListening,setIsListening]=useState(false);
  const [embeddedVideoId,setEmbeddedVideoId]=useState<string|null>(null);
+ const [embeddedVideoTitle,setEmbeddedVideoTitle]=useState("");
+ const [embeddedVideoChannel,setEmbeddedVideoChannel]=useState("");
  const [videoStatus,setVideoStatus]=useState<"loading"|"ready"|"unavailable">("loading");
  const language=getLanguage(languageId);
  const active=getLesson(languageId,lessonId);
@@ -37,11 +39,13 @@ export default function Home(){
   if(!active)return;
   let current=true;
   setEmbeddedVideoId(null);
+  setEmbeddedVideoTitle("");
+  setEmbeddedVideoChannel("");
   setVideoStatus("loading");
   const params=new URLSearchParams({lessonId:active.lesson.id,level:active.lesson.level,query:active.lesson.videoSearch});
   fetch(`/api/videos?${params.toString()}`).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
    if(!current)return;
-   if(typeof data.videoId==="string"&&data.videoId){setEmbeddedVideoId(data.videoId);setVideoStatus("ready")}
+   if(typeof data.videoId==="string"&&data.videoId){setEmbeddedVideoId(data.videoId);setEmbeddedVideoTitle(typeof data.title==="string"?data.title:"");setEmbeddedVideoChannel(typeof data.channelTitle==="string"?data.channelTitle:"");setVideoStatus("ready")}
    else setVideoStatus("unavailable");
   }).catch(()=>{if(current)setVideoStatus("unavailable")});
   return ()=>{current=false};
@@ -90,11 +94,12 @@ export default function Home(){
       <div>
         <div className="video-frame">
           {embeddedVideoId ? (
-            <iframe src={"https://www.youtube-nocookie.com/embed/"+embeddedVideoId+"?rel=0&hl=es&cc_load_policy=1"} title={active.lesson.unitTitle+" · Spanish "+active.lesson.level+" lesson video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
+            <iframe src={"https://www.youtube-nocookie.com/embed/"+embeddedVideoId+"?rel=0&hl=es&cc_load_policy=1"} title={embeddedVideoTitle||active.lesson.unitTitle+" · Spanish "+active.lesson.level+" lesson video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
           ) : (
             <div className="video-placeholder"><div><div style={{fontSize:30,marginBottom:10}}>▶</div><div style={{fontWeight:700,marginBottom:7}}>{videoStatus==="loading"?"Finding an embeddable lesson video":"Video unavailable for embedding"}</div><p style={{fontSize:11,color:"#b5c2b6",maxWidth:330,lineHeight:1.6}}>{videoStatus==="loading"?"LINGUA is checking for a level-appropriate video for this unit.":"You can still open the topic-specific video results. An external video is only embedded when a valid embeddable video ID is available."}</p><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(active.lesson.videoSearch)} target="_blank" rel="noreferrer">Open matching videos on YouTube ↗</a></div></div>
           )}
         </div>
+        {embeddedVideoId&&<div className="muted" style={{fontSize:11,marginTop:7}}>Video: {embeddedVideoTitle}{embeddedVideoChannel?" · "+embeddedVideoChannel:""} · Embedded from the original YouTube source.</div>}
         <div className="lesson-body">
           <div className="panel" style={{marginBottom:22}}><div className="eyebrow">LESSON AUDIO · SPANISH SPEECH</div><p className="muted" style={{lineHeight:1.6}}>Listen to the lesson text, examples and reading in Spanish. Playback uses a Spanish voice installed in your browser or device.</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="btn primary small" onClick={playLessonAudio}><Play size={14}/> Play lesson audio</button><button className="btn light small" onClick={pauseSpeech}>Pause</button><button className="btn light small" onClick={resumeSpeech}>Resume</button><button className="btn light small" onClick={stopSpeech}>Stop</button></div></div>
           <div className="eyebrow">01 · UNDERSTAND</div><h2 style={{marginTop:9}}>The idea</h2><p style={{lineHeight:1.85,color:"#58655c"}}>{active.lesson.explanation}</p>
