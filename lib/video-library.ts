@@ -46,6 +46,20 @@ export const curatedVideos: CuratedVideo[] = [
     match: "Past travel stories combining preterite and imperfect with deliberate pauses for shadowing.",
     checked: "2026-12-11"
   },
+
+  {
+    id: "81W5oQLDHWg",
+    title: "Real Spanish Conversation B1: Job Interview",
+    channel: "Spanish with Diana Palafox",
+    url: "https://www.youtube.com/watch?v=81W5oQLDHWg",
+    level: "B1",
+    unitIds: ["b1-03"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "A B1-level job interview conversation; supports work, education and professional self-presentation.",
+    checked: "2026-12-11"
+  },
   {
     id: "qDEL6BXPkzA",
     title: "Spanish Prepositions of Place: En, Sobre, Debajo, Entre and More",
