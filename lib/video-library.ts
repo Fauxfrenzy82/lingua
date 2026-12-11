@@ -18,6 +18,46 @@ export type CuratedVideo = {
 export const curatedVideos: CuratedVideo[] = [
 
 
+
+  {
+    id: "qDEL6BXPkzA",
+    title: "Spanish Prepositions of Place: En, Sobre, Debajo, Entre and More",
+    channel: "Profe Fer",
+    url: "https://www.youtube.com/watch?v=qDEL6BXPkzA",
+    level: "A2",
+    unitIds: ["a2-02"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "Not confirmed",
+    match: "Location and spatial prepositions; matches home, neighbourhood and services.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "HIpiHsi0EnA",
+    title: "Only Advanced Spanish Learners Can Understand This Conversation (C1)",
+    channel: "LightSpeed Spanish",
+    url: "https://www.youtube.com/watch?v=HIpiHsi0EnA",
+    level: "C1",
+    unitIds: ["c1-03"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "Natural-speed conversation and everyday expressions for advanced listening; Spain variety.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "B7YuJh-ErMo",
+    title: "25 Minutes of Spanish Listening: C1-C2 Level",
+    channel: "Everyday Español",
+    url: "https://www.youtube.com/watch?v=B7YuJh-ErMo",
+    level: "C2",
+    unitIds: ["c2-04", "c2-06"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "YouTube captions",
+    match: "Advanced natural-speed listening, nuance, idioms and regional accent recognition; supports expert listening and capstone practice.",
+    checked: "2026-12-11"
+  },
   {
     id: "GZDnMx9TbE8",
     title: "Spanish Definite Articles: El, La, Los, Las",
