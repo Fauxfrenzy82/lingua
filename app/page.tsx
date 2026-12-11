@@ -23,6 +23,8 @@ export default function Home(){
  const [wordFilter,setWordFilter]=useState("");
  const [feedbackMessage,setFeedbackMessage]=useState("");
  const [isListening,setIsListening]=useState(false);
+ const [embeddedVideoId,setEmbeddedVideoId]=useState<string|null>(null);
+ const [videoStatus,setVideoStatus]=useState<"loading"|"ready"|"unavailable">("loading");
  const language=getLanguage(languageId);
  const active=getLesson(languageId,lessonId);
  const currentLevel=language.levels.find(l=>l.id===levelId)??language.levels[0];
@@ -31,13 +33,30 @@ export default function Home(){
  useEffect(()=>{try{const raw=localStorage.getItem("lingua-progress-v1");if(raw){const parsed=JSON.parse(raw);setSaved({...initial,...parsed});}}catch{}setLoaded(true)},[]);
  useEffect(()=>{if(loaded)localStorage.setItem("lingua-progress-v1",JSON.stringify(saved))},[saved,loaded]);
  useEffect(()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})},[]);
+ useEffect(()=>{
+  if(!active)return;
+  let current=true;
+  setEmbeddedVideoId(null);
+  setVideoStatus("loading");
+  const params=new URLSearchParams({unitId:active.lesson.unitId,level:active.lesson.level,title:active.lesson.unitTitle});
+  fetch(`/api/videos?${params.toString()}`).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+   if(!current)return;
+   if(typeof data.videoId==="string"&&data.videoId){setEmbeddedVideoId(data.videoId);setVideoStatus("ready")}
+   else setVideoStatus("unavailable");
+  }).catch(()=>{if(current)setVideoStatus("unavailable")});
+  return ()=>{current=false};
+ },[active?.lesson.unitId]);
  const allWords=useMemo(()=>languages.flatMap(l=>l.levels.flatMap(v=>v.lessons.flatMap(x=>x.vocabulary.map(w=>({...w,language:l.name,id:l.id+":"+w.word}))))),[]);
  const filteredWords=allWords.filter(w=>w.language==="Spanish"&&(!wordFilter||w.word.toLowerCase().includes(wordFilter.toLowerCase())||w.meaning.toLowerCase().includes(wordFilter.toLowerCase())));
  function openLesson(id:string,level:LevelId){setLessonId(id);setLevelId(level);setQuizAnswers({});setSubmitted(false);setWriting("");setView("lesson");setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"})}
  function markComplete(id:string){setSaved(s=>({...s,completed:s.completed.includes(id)?s.completed:[...s.completed,id]}))}
  function setPage(v:View){setView(v);setMenuOpen(false);window.scrollTo({top:0,behavior:"smooth"})}
  function addWord(word:string){setSaved(s=>({...s,words:s.words.includes(word)?s.words:[...s.words,word]}))}
- function speak(text:string){if(typeof window!=="undefined"&&"speechSynthesis"in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="es-ES";u.rate=.86;window.speechSynthesis.speak(u)}}
+ function speak(text:string){if(typeof window!=="undefined"&&"speechSynthesis"in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="es-ES";u.rate=.86;const voices=window.speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang.toLowerCase()==="es-es")??voices.find(v=>v.lang.toLowerCase().startsWith("es"))??null;window.speechSynthesis.speak(u)}}
+ function stopSpeech(){if(typeof window!=="undefined"&&"speechSynthesis"in window)window.speechSynthesis.cancel()}
+ function pauseSpeech(){if(typeof window!=="undefined"&&"speechSynthesis"in window)window.speechSynthesis.pause()}
+ function resumeSpeech(){if(typeof window!=="undefined"&&"speechSynthesis"in window)window.speechSynthesis.resume()}
+ function playLessonAudio(){if(!active)return;speak([active.lesson.explanation,...active.lesson.examples.map(x=>x.target),active.lesson.listeningScript,active.lesson.readingText,active.lesson.speakingTask].join(". "))}
  function startMic(){const w=window as any;const C=w.SpeechRecognition||w.webkitSpeechRecognition;if(!C){setFeedbackMessage("Speech recognition is not available in this browser. Try Chrome on Android or desktop.");return}const r=new C();r.lang="es-ES";r.interimResults=false;r.onstart=()=>setIsListening(true);r.onend=()=>setIsListening(false);r.onresult=(e:any)=>setWriting((s)=>s+(s?" ":"")+e.results[0][0].transcript);r.start()}
  const completedCount=allLessons.filter(l=>saved.completed.includes(l.id)).length;
  const nextLesson=currentLevel.lessons.find(l=>!saved.completed.includes(l.id))??currentLevel.lessons[0];
@@ -70,13 +89,14 @@ export default function Home(){
     <div className="lesson-layout">
       <div>
         <div className="video-frame">
-          {active.lesson.videoId ? (
-            <iframe src={"https://www.youtube-nocookie.com/embed/"+active.lesson.videoId+"?rel=0"} title={active.lesson.title+" video lesson"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
+          {embeddedVideoId ? (
+            <iframe src={"https://www.youtube-nocookie.com/embed/"+embeddedVideoId+"?rel=0&hl=es&cc_load_policy=1"} title={active.lesson.unitTitle+" · Spanish "+active.lesson.level+" lesson video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>
           ) : (
-            <div className="video-placeholder"><div><div style={{fontSize:30,marginBottom:10}}>▶</div><div style={{fontWeight:700,marginBottom:7}}>Find a lesson video</div><p style={{fontSize:11,color:"#b5c2b6",maxWidth:330,lineHeight:1.6}}>A curated topic search is ready. Select a clear, level-appropriate explanation and return here for practice.</p><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(active.lesson.videoSearch)} target="_blank" rel="noreferrer">Find lesson videos on YouTube ↗</a></div></div>
+            <div className="video-placeholder"><div><div style={{fontSize:30,marginBottom:10}}>▶</div><div style={{fontWeight:700,marginBottom:7}}>{videoStatus==="loading"?"Finding an embeddable lesson video":"Video unavailable for embedding"}</div><p style={{fontSize:11,color:"#b5c2b6",maxWidth:330,lineHeight:1.6}}>{videoStatus==="loading"?"LINGUA is checking for a level-appropriate video for this unit.":"You can still open the topic-specific video results. An external video is only embedded when a valid embeddable video ID is available."}</p><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(active.lesson.videoSearch)} target="_blank" rel="noreferrer">Open matching videos on YouTube ↗</a></div></div>
           )}
         </div>
         <div className="lesson-body">
+          <div className="panel" style={{marginBottom:22}}><div className="eyebrow">LESSON AUDIO · SPANISH SPEECH</div><p className="muted" style={{lineHeight:1.6}}>Listen to the lesson text, examples and reading in Spanish. Playback uses a Spanish voice installed in your browser or device.</p><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="btn primary small" onClick={playLessonAudio}><Play size={14}/> Play lesson audio</button><button className="btn light small" onClick={pauseSpeech}>Pause</button><button className="btn light small" onClick={resumeSpeech}>Resume</button><button className="btn light small" onClick={stopSpeech}>Stop</button></div></div>
           <div className="eyebrow">01 · UNDERSTAND</div><h2 style={{marginTop:9}}>The idea</h2><p style={{lineHeight:1.85,color:"#58655c"}}>{active.lesson.explanation}</p>
           <div className="eyebrow" style={{marginTop:24}}>02 · SEE IT IN CONTEXT</div><h3 style={{marginTop:9}}>Examples</h3>
           {active.lesson.examples.map((example,i)=><div key={i} style={{padding:"12px 0",borderBottom:"1px solid #edf0e9",display:"flex",justifyContent:"space-between",gap:12,alignItems:"center"}}><div><strong style={{display:"block",fontSize:14,marginBottom:4}}>{example.target}</strong><span className="muted">{example.translation}</span></div><button className="icon-btn" onClick={()=>speak(example.target)} aria-label="Listen"><Volume2 size={15}/></button></div>)}
