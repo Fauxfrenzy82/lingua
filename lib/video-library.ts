@@ -17,6 +17,85 @@ export type CuratedVideo = {
 // the API route verifies the public oEmbed response before returning a player.
 export const curatedVideos: CuratedVideo[] = [
 
+
+  {
+    id: "GZDnMx9TbE8",
+    title: "Spanish Definite Articles: El, La, Los, Las",
+    channel: "Profe Fer",
+    url: "https://www.youtube.com/watch?v=GZDnMx9TbE8",
+    level: "A1",
+    unitIds: ["a1-02", "a1-03"],
+    sessionNumbers: [2, 5],
+    language: "Spanish",
+    subtitles: "Not confirmed",
+    match: "Gender and number agreement in definite articles; supports first conversations and descriptions.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "NsVMm1Q2sL8",
+    title: "Spanish Indefinite Articles: Un, Una, Unos, Unas",
+    channel: "Profe Fer",
+    url: "https://www.youtube.com/watch?v=NsVMm1Q2sL8",
+    level: "A1",
+    unitIds: ["a1-02"],
+    sessionNumbers: [4, 5],
+    language: "Spanish",
+    subtitles: "Not confirmed",
+    match: "Indefinite articles, noun agreement and first-mention structures.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "UYNN-kmwm3w",
+    title: "Spanish Possessive Adjectives: Mi, Tu, Su, Nuestro",
+    channel: "Profe Fer",
+    url: "https://www.youtube.com/watch?v=UYNN-kmwm3w",
+    level: "A1",
+    unitIds: ["a1-03"],
+    sessionNumbers: [4, 5],
+    language: "Spanish",
+    subtitles: "Not confirmed",
+    match: "Possessives and agreement; useful for family and object descriptions.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "-fzx_1NBZaE",
+    title: "Spanish Object Pronouns: Direct vs Indirect",
+    channel: "Profe Fer",
+    url: "https://www.youtube.com/watch?v=-fzx_1NBZaE",
+    level: "A2",
+    unitIds: ["a2-03"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "Not confirmed",
+    match: "Direct and indirect object pronouns; supports practical requests and service interactions.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "phjr8afFvU0",
+    title: "Spanish Question Words: Qué, Quién, Dónde, Cuándo, Cómo, Cuánto",
+    channel: "Profe Fer",
+    url: "https://www.youtube.com/watch?v=phjr8afFvU0",
+    level: "A1",
+    unitIds: ["a1-02", "a1-06"],
+    sessionNumbers: [1, 3],
+    language: "Spanish",
+    subtitles: "Not confirmed",
+    match: "Question words for introductions, information exchange and asking for directions.",
+    checked: "2026-12-11"
+  },
+  {
+    id: "G8NK4X-z3aw",
+    title: "Cuando Subjunctive Spanish: The When Rule",
+    channel: "Profe Fer",
+    url: "https://www.youtube.com/watch?v=G8NK4X-z3aw",
+    level: "B2",
+    unitIds: ["b2-02"],
+    sessionNumbers: [1, 2, 3, 4, 5],
+    language: "Spanish",
+    subtitles: "Not confirmed",
+    match: "Subjunctive after cuando for future events; a focused advanced grammar match.",
+    checked: "2026-12-11"
+  },
   {
     id: "o1pPr3RaYWE",
     title: "SER Conjugation: Master the Spanish To Be in Every Tense",
