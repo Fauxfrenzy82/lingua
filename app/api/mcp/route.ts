@@ -5,7 +5,10 @@ import { NextRequest, NextResponse } from "next/server";
 const tools=[
  {name:"list_languages",description:"List the Spanish learning pathway and its CEFR levels.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
  {name:"get_curriculum",description:"Get the CEFR levels and lesson titles for a language. language must be es.",inputSchema:{type:"object",properties:{language:{type:"string",enum:["es"]}},required:["language"],additionalProperties:false}},
- {name:"get_lesson",description:"Retrieve the lesson explanation, examples, vocabulary, quiz and writing task by language and lesson ID.",inputSchema:{type:"object",properties:{language:{type:"string",enum:["es","de","el"]},lesson_id:{type:"string"}},required:["language","lesson_id"],additionalProperties:false}}
+ {name:"get_lesson",description:"Retrieve the complete authored Spanish session including instruction, model language, listening, reading, speaking, writing, culture, quiz and rubric.",inputSchema:{type:"object",properties:{language:{type:"string",enum:["es"]},lesson_id:{type:"string"}},required:["language","lesson_id"],additionalProperties:false}},
+ {name:"get_course_map",description:"Retrieve the complete Spanish CEFR A1-C2 course map with 36 units and their outcomes.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
+ {name:"get_course_unit",description:"Retrieve one unit outcomes, grammar, communication functions, skills, cultural coverage and checkpoint.",inputSchema:{type:"object",properties:{level:{type:"string",enum:["A1","A2","B1","B2","C1","C2"]},unit_id:{type:"string"}},required:["level","unit_id"],additionalProperties:false}},
+ {name:"list_learning_resources",description:"List curated Spanish learning resources with level, purpose and cost information.",inputSchema:{type:"object",properties:{},additionalProperties:false}}
 ];
 function rpc(id:unknown,result:unknown){return NextResponse.json({jsonrpc:"2.0",id,result});}
 function error(id:unknown,code:number,message:string){return NextResponse.json({jsonrpc:"2.0",id,error:{code,message}});}
